@@ -6,37 +6,48 @@ import PersonIcon from '@mui/icons-material/Person';
 
 function ProductCard({ product }) {
   return (
-    <Card sx={{ minWidth: 240, m: 1, background: '#f9f9f9', borderRadius: 3, boxShadow: 2 }} variant="outlined">
-      <CardContent>
-        <Typography variant="h6" sx={{ fontWeight: 600 }}>{product.name}</Typography>
-        <Typography variant="subtitle2" color="text.secondary">
-          {product.brand}{product.brand && product.subCategory ? ' • ' : ''}{product.subCategory}
+    <Card sx={{ width: '100%', background: '#f9f9f9', borderRadius: 3, boxShadow: 1, overflow: 'hidden' }} variant="outlined">
+      {/* Product Image Banner */}
+      {product.ImageURL && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', bgcolor: '#fff', p: 1, borderBottom: '1px solid #e0e0e0' }}>
+          <img
+            src={product.ImageURL}
+            alt={product.ProductName || 'Product Image'}
+            style={{ width: 'auto', height: 140, maxWidth: '100%', objectFit: 'contain' }}
+            loading="lazy"
+          />
+        </Box>
+      )}
+      <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+        {/* Title & SKU */}
+        <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.2, mb: 0.5 }}>
+          {product.ProductName || 'Unknown Tool'}
         </Typography>
-        {Array.isArray(product.features) && product.features.filter(Boolean).length > 0 ? (
-          <Typography variant="body2" sx={{ mt: 1 }}>
-            {product.features.filter(Boolean).join(', ')}
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+          SKU: {product.Sku} {product.Catalog ? `• ${product.Catalog}` : ''}
+        </Typography>
+
+        {/* Description */}
+        {product.ProductDescription && (
+          <Typography variant="body2" color="text.primary" sx={{ mb: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+            {product.ProductDescription}
           </Typography>
-        ) : product.features ? (
-          <Typography variant="body2" sx={{ mt: 1 }}>{product.features}</Typography>
-        ) : null}
-        {product.use_case && Array.isArray(product.use_case) && product.use_case.filter(Boolean).length > 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            {product.use_case.filter(Boolean).join(', ')}
+        )}
+
+        {/* Price Tag */}
+        {product.Price ? (
+          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'primary.main' }}>
+            {product.Price.startsWith('$') ? product.Price : `$${product.Price}`}
           </Typography>
-        ) : product.use_case ? (
-          <Typography variant="body2" color="text.secondary">{product.use_case}</Typography>
-        ) : null}
-        {product.price ? (
-          <Typography variant="body1" sx={{ mt: 1, fontWeight: 700, color: 'primary.main' }}>
-            ${product.price}
+        ) : (
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.secondary' }}>
+            Price Unavailable
           </Typography>
-        ) : null}
-        {product.rating && <Typography variant="caption" color="text.secondary">Rating: {product.rating}</Typography>}
+        )}
       </CardContent>
     </Card>
   );
-}
-function ChatBubble({ sender, text, products }) {
+}function ChatBubble({ sender, text, products }) {
   return (
     <Box sx={{ display: 'flex', width: '100%', justifyContent: sender === 'user' ? 'flex-end' : 'flex-start', mb: 2 }}>
       <Stack direction="row" spacing={2} alignItems="flex-end">
@@ -49,10 +60,12 @@ function ChatBubble({ sender, text, products }) {
           <Typography variant="body1" component="div" sx={{ whiteSpace: 'pre-line', fontSize: '1 rem', '& p': { margin: 0 }, '& ul, & ol': { margin: 0, paddingLeft: '1.2em' }, lineHeight: 1.3 }}>
             {typeof text === 'string' ? <ReactMarkdown>{text}</ReactMarkdown> : text}
           </Typography>
+          
+          {/* FIXED: Filter using ProductName instead of name */}
           {products && products.length > 0 && (
-            <Grid container spacing={1} sx={{ mt: 1 }}>
-              {products.filter(p => p && p.name).map((p, i) => (
-                <Grid item key={i} xs={12} sm={6} md={4}>
+            <Grid container spacing={2} sx={{ mt: 1 }}>
+              {products.filter(p => p && p.ProductName).map((p, i) => (
+                <Grid item key={i} xs={12} sm={12} md={12}>
                   <ProductCard product={p} />
                 </Grid>
               ))}
@@ -72,7 +85,10 @@ function ChatBubble({ sender, text, products }) {
 
 function App({ isWidget }) {
   const [messages, setMessages] = useState([
-    { sender: 'assistant', text: '👋 Welcome to Shopping Assistant!\n\nType your shopping needs below.\n\nExample instructions you can try:\n- I want to buy a phone\n- Show me budget laptops\n- Suggest something for a gift\n- I want a smartwatch for fitness\n- Show me something in red color\n- Give me any one\n\nI will recommend the best products for you!' }
+    { 
+      sender: 'assistant', 
+      text: '👋 Welcome to the AXEL Shopping Assistant!\n\nI will recommend the exact tools you need!' 
+    }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
